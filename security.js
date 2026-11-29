@@ -11,17 +11,34 @@
 (function () {
   'use strict';
 
+  // Helper: check if running in a local development environment
+  function isLocalEnv() {
+    if (typeof window === 'undefined' || !window.location) return false;
+    var host = (window.location.hostname || '').toLowerCase();
+    var protocol = window.location.protocol || '';
+    return (
+      protocol === 'file:' ||
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '::1' ||
+      host === '[::1]' ||
+      host === '0.0.0.0' ||
+      host.slice(-6) === '.local'
+    );
+  }
+
   // 1. Centralized isSecured flag
   // Semantics:
-  // - Not set / undefined: true
+  // - Local environment (localhost / 127.0.0.1 / ::1 / *.local / file:): false
+  // - Not set / undefined (production): true
   // - "false" (exact string): false
-  // - Any other value / empty: true
+  // - Any other value / empty (production): true
   var rawEnv =
     typeof window !== 'undefined' && typeof window.__IS_SECURED !== 'undefined'
       ? window.__IS_SECURED
       : undefined;
 
-  var isSecured = rawEnv !== 'false';
+  var isSecured = !isLocalEnv() && rawEnv !== 'false';
   if (!isSecured) return;
 
   var isClient = typeof window !== 'undefined' && typeof document !== 'undefined';
