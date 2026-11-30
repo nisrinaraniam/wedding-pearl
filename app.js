@@ -302,6 +302,8 @@ rsvpForm.addEventListener('submit', event => {
   const attendance = data.get('attendance') === 'no' ? 'no' : 'yes';
   const guests = attendance === 'yes' ? Math.min(4, Math.max(1, Number(data.get('guests')) || 1)) : 0;
   const saved = writeStore(RSVP_KEY, { name, attendance, guests, updatedAt: new Date().toISOString() });
+  if (saved && window.ttq) window.ttq.track('CompleteRegistration', { content_name: 'RSVP' });
+  if (saved && window.fbq) window.fbq('track', 'CompleteRegistration', { content_name: 'RSVP' });
   const status = $('.form-status', rsvpForm);
   status.classList.toggle('error', !saved);
   status.textContent = saved ? 'Konfirmasi demo tersimpan di browser ini.' : 'Penyimpanan browser tidak tersedia. Konfirmasi belum tersimpan.';
